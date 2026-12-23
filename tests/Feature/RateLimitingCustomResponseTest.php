@@ -16,7 +16,7 @@ class RateLimitingCustomResponseTest extends TestCase
         parent::setUp();
         
         // Limpiar rate limiter antes de cada test
-        RateLimiter::clear('login');
+        $this->travel(61)->seconds();
     }
 
     /**
@@ -119,7 +119,7 @@ class RateLimitingCustomResponseTest extends TestCase
         $this->assertEquals(429, $response->status());
 
         // Limpiar el rate limiter (simula que pasó el tiempo)
-        RateLimiter::clear('login');
+        $this->travel(61)->seconds();
 
         // Ahora debe permitir nuevas solicitudes
         $response = $this->post('/login', [

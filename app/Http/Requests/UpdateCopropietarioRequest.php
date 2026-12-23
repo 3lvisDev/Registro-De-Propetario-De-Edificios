@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Helpers\PlainText;
 
 class UpdateCopropietarioRequest extends FormRequest
 {
@@ -69,13 +70,13 @@ class UpdateCopropietarioRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'nombre_completo' => strip_tags($this->nombre_completo ?? ''),
-            'telefono' => strip_tags($this->telefono ?? ''),
-            'correo' => strip_tags($this->correo ?? ''),
-            'patente' => strip_tags($this->patente ?? ''),
-            'numero_departamento' => strip_tags($this->numero_departamento ?? ''),
-            'estacionamiento' => strip_tags($this->estacionamiento ?? ''),
-            'bodega' => strip_tags($this->bodega ?? ''),
+            'nombre_completo' => PlainText::clean($this->input('nombre_completo')),
+            'telefono' => PlainText::clean($this->input('telefono')),
+            'correo' => PlainText::clean($this->input('correo')),
+            'patente' => PlainText::clean($this->input('patente')),
+            'numero_departamento' => PlainText::clean($this->input('numero_departamento')),
+            'estacionamiento' => PlainText::clean($this->input('estacionamiento')),
+            'bodega' => PlainText::clean($this->input('bodega')),
         ]);
     }
 }

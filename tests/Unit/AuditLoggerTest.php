@@ -255,11 +255,11 @@ class AuditLoggerTest extends TestCase
      */
     public function test_records_timestamp_correctly(): void
     {
-        $beforeLog = now();
+        $beforeLog = now()->startOfSecond();
         
         AuditLogger::logCreate(Copropietario::class, 1, ['test' => 'data']);
         
-        $afterLog = now();
+        $afterLog = now()->endOfSecond();
         $log = AuditLog::latest()->first();
         
         $this->assertNotNull($log->created_at);

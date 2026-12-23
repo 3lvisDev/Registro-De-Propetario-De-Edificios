@@ -206,7 +206,7 @@ class RateLimitingLoggingTest extends TestCase
         for ($i = 0; $i < 6; $i++) {
             $response = $this->post(route('login'), [
                 'email' => 'test@example.com',
-                'password' => 'password123'
+                'password' => 'wrongpassword'
             ]);
 
             // La última petición debe ser rechazada con 429
