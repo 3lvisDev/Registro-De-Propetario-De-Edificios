@@ -296,7 +296,7 @@ class DashboardIntegrationTest extends TestCase
         }
 
         // Crear 30 arrendatarios
-        $propietarios = Copropietario::where('tipo', 'Propietario')->limit(30)->get();
+        $propietarios = Copropietario::where('tipo', 'propietario')->limit(30)->get();
         foreach ($propietarios as $propietario) {
             Copropietario::factory()->arrendatario()->create([
                 'numero_departamento' => $propietario->numero_departamento,

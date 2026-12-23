@@ -28,7 +28,7 @@ class ResourceCreationRateLimitingTest extends TestCase
                     [
                         'nombre_completo' => "Test Copropietario {$i}",
                         'numero_departamento' => "10{$i}",
-                        'tipo' => 'Propietario',
+                        'tipo' => 'propietario',
                         'telefono' => '123456789',
                         'correo' => "test{$i}@example.com",
                     ]
@@ -45,7 +45,7 @@ class ResourceCreationRateLimitingTest extends TestCase
                 [
                     'nombre_completo' => 'Test Copropietario 11',
                     'numero_departamento' => '111',
-                    'tipo' => 'Propietario',
+                    'tipo' => 'propietario',
                 ]
             ]
         ]);
@@ -66,7 +66,7 @@ class ResourceCreationRateLimitingTest extends TestCase
         // Crear un copropietario para asociar las personas autorizadas
         $copropietario = Copropietario::factory()->create([
             'numero_departamento' => '101',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
         ]);
 
         // Realizar 10 intentos de creación de personas autorizadas
@@ -111,7 +111,7 @@ class ResourceCreationRateLimitingTest extends TestCase
                     [
                         'nombre_completo' => "User1 Copropietario {$i}",
                         'numero_departamento' => "20{$i}",
-                        'tipo' => 'Propietario',
+                        'tipo' => 'propietario',
                     ]
                 ]
             ]);
@@ -123,7 +123,7 @@ class ResourceCreationRateLimitingTest extends TestCase
                 [
                     'nombre_completo' => 'User1 Copropietario 11',
                     'numero_departamento' => '211',
-                    'tipo' => 'Propietario',
+                    'tipo' => 'propietario',
                 ]
             ]
         ]);
@@ -136,7 +136,7 @@ class ResourceCreationRateLimitingTest extends TestCase
                 [
                     'nombre_completo' => 'User2 Copropietario 1',
                     'numero_departamento' => '301',
-                    'tipo' => 'Propietario',
+                    'tipo' => 'propietario',
                 ]
             ]
         ]);
@@ -156,7 +156,7 @@ class ResourceCreationRateLimitingTest extends TestCase
         // Crear un copropietario
         $copropietario = Copropietario::factory()->create([
             'numero_departamento' => '101',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
         ]);
 
         // Realizar 10 creaciones para alcanzar el límite
@@ -166,7 +166,7 @@ class ResourceCreationRateLimitingTest extends TestCase
                     [
                         'nombre_completo' => "Test Copropietario {$i}",
                         'numero_departamento' => "40{$i}",
-                        'tipo' => 'Propietario',
+                        'tipo' => 'propietario',
                     ]
                 ]
             ]);
@@ -178,7 +178,7 @@ class ResourceCreationRateLimitingTest extends TestCase
                 [
                     'nombre_completo' => 'Test Copropietario 11',
                     'numero_departamento' => '411',
-                    'tipo' => 'Propietario',
+                    'tipo' => 'propietario',
                 ]
             ]
         ]);
@@ -194,7 +194,7 @@ class ResourceCreationRateLimitingTest extends TestCase
         $response = $this->put("/copropietarios/{$copropietario->id}", [
             'nombre_completo' => 'Nombre Actualizado',
             'numero_departamento' => '101',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
         ]);
         $this->assertContains($response->status(), [200, 302]);
     }

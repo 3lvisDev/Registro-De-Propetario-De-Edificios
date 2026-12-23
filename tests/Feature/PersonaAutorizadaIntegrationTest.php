@@ -51,7 +51,7 @@ class PersonaAutorizadaIntegrationTest extends TestCase
         $this->assertDatabaseHas('copropietarios', [
             'id' => $propietario->id,
             'nombre_completo' => 'Roberto Sánchez Propietario',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
         ]);
 
         // Paso 2: Crear persona autorizada asociada al propietario

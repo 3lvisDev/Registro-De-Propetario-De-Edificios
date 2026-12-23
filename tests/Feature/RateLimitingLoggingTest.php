@@ -45,7 +45,7 @@ class RateLimitingLoggingTest extends TestCase
                     [
                         'nombre_completo' => 'Test Copropietario ' . $i,
                         'numero_departamento' => 101,
-                        'tipo' => 'Propietario',
+                        'tipo' => 'propietario',
                     ]
                 ]
             ]);
@@ -79,7 +79,7 @@ class RateLimitingLoggingTest extends TestCase
                     [
                         'nombre_completo' => 'Test ' . $i,
                         'numero_departamento' => 101,
-                        'tipo' => 'Propietario',
+                        'tipo' => 'propietario',
                     ]
                 ]
             ]);
@@ -113,7 +113,7 @@ class RateLimitingLoggingTest extends TestCase
                     [
                         'nombre_completo' => 'Test ' . $i,
                         'numero_departamento' => 101,
-                        'tipo' => 'Propietario',
+                        'tipo' => 'propietario',
                     ]
                 ]
             ]);
@@ -146,7 +146,7 @@ class RateLimitingLoggingTest extends TestCase
                     [
                         'nombre_completo' => 'Test ' . $i,
                         'numero_departamento' => 101,
-                        'tipo' => 'Propietario',
+                        'tipo' => 'propietario',
                     ]
                 ]
             ]);
@@ -175,7 +175,7 @@ class RateLimitingLoggingTest extends TestCase
                     [
                         'nombre_completo' => 'Test ' . $i,
                         'numero_departamento' => 101,
-                        'tipo' => 'Propietario',
+                        'tipo' => 'propietario',
                     ]
                 ]
             ]);

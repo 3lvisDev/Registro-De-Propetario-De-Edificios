@@ -143,7 +143,7 @@ class CopropietarioIntegrationTest extends TestCase
         $updateData = [
             'nombre_completo' => 'Pedro Martínez Actualizado',
             'numero_departamento' => '202',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
             'telefono' => '+56922222222',
             'correo' => 'pedro.actualizado@example.com',
             'patente' => 'EF2222',
@@ -310,7 +310,7 @@ class CopropietarioIntegrationTest extends TestCase
         $response = $this->put(route('copropietarios.update', $copropietario->id), [
             'nombre_completo' => 'Ana', // Solo 3 caracteres
             'numero_departamento' => '101',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
         ]);
 
         $response->assertSessionHasErrors('nombre_completo');
@@ -319,7 +319,7 @@ class CopropietarioIntegrationTest extends TestCase
         $response = $this->put(route('copropietarios.update', $copropietario->id), [
             'nombre_completo' => 'Juan Pérez',
             'numero_departamento' => '101',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
             'correo' => 'email-invalido',
         ]);
 
