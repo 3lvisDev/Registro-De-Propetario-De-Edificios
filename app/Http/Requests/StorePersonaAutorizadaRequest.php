@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Helpers\PlainText;
 
 class StorePersonaAutorizadaRequest extends FormRequest
 {
@@ -61,10 +62,10 @@ class StorePersonaAutorizadaRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->merge([
-            'nombre_completo' => strip_tags($this->nombre_completo ?? ''),
-            'rut_pasaporte' => strip_tags($this->rut_pasaporte ?? ''),
-            'departamento' => strip_tags($this->departamento ?? ''),
-            'patente' => strip_tags($this->patente ?? ''),
+            'nombre_completo' => PlainText::clean($this->input('nombre_completo')),
+            'rut_pasaporte' => PlainText::clean($this->input('rut_pasaporte')),
+            'departamento' => PlainText::clean($this->input('departamento')),
+            'patente' => PlainText::clean($this->input('patente')),
         ]);
     }
 }

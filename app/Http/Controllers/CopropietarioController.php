@@ -17,7 +17,8 @@ class CopropietarioController extends Controller
         // Verificar autorización - Requisito 23.1
         $this->authorize('viewAny', Copropietario::class);
         
-        $buscar = $request->get('buscar');
+        $buscar = $request->input('buscar');
+        $buscar = is_string($buscar) ? trim($buscar) : null;
         $dept_page = $request->get('dept_page', 1);
         $co_page = $request->input('co_page', []); // Ensure co_page is an array
 
@@ -27,19 +28,28 @@ class CopropietarioController extends Controller
         $allDepartmentNumbersQuery = Copropietario::query();
         $copropietariosData = [];
 
-        if ($buscar) {
-            // Apply search to the base query to find relevant co-owners
-            $allDepartmentNumbersQuery->where(function ($q) use ($buscar) {
-                $q->where('nombre_completo', 'like', "%$buscar%")
-                    ->orWhere('telefono', 'like', "%$buscar%")
-                    ->orWhere('correo', 'like', "%$buscar%")
+        // El cifrado es aleatorio: una consulta LIKE al texto cifrado no puede buscar nombres.
+        // Para la instancia actual de un solo edificio, recorrer los campos sensibles sin
+        // persistir texto plano; antes del multi-edificio se limitará este alcance por membresía.
+        $coincidenciasCifradas = [];
+        if (is_string($buscar) && $buscar !== '') {
+            foreach (Copropietario::select('id', 'nombre_completo', 'telefono', 'correo')->cursor() as $persona) {
+                foreach (['nombre_completo', 'telefono', 'correo'] as $campo) {
+                    if (mb_stripos((string) $persona->{$campo}, $buscar) !== false) {
+                        $coincidenciasCifradas[] = (int) $persona->id;
+                        break;
+                    }
+                }
+            }
+
+            $allDepartmentNumbersQuery->where(function ($q) use ($buscar, $coincidenciasCifradas) {
+                $q->whereIntegerInRaw('id', $coincidenciasCifradas)
                     ->orWhere('patente', 'like', "%$buscar%")
                     ->orWhere('estacionamiento', 'like', "%$buscar%")
                     ->orWhere('bodega', 'like', "%$buscar%");
                 if (is_numeric($buscar)) {
                     $q->orWhere('numero_departamento', '=', $buscar);
                 } else {
-                    // Allow searching for non-numeric department numbers if they exist as strings
                     $q->orWhere('numero_departamento', 'like', "%$buscar%");
                 }
             });
@@ -71,19 +81,18 @@ class CopropietarioController extends Controller
             // If buscar is active, we need to filter co-owners *within* this department.
             // However, if $buscar *is* $deptNum, we don't need to re-filter by $buscar,
             // as we want all co-owners of that specific department.
-            if ($buscar && strval($deptNum) !== strval($buscar)) { // ensure string comparison
-                 $coownerQuery->where(function ($q) use ($buscar) {
-                    $q->where('nombre_completo', 'like', "%$buscar%")
-                        ->orWhere('telefono', 'like', "%$buscar%")
-                        ->orWhere('correo', 'like', "%$buscar%")
+            if (is_string($buscar) && $buscar !== '' && (string) $deptNum !== $buscar) {
+                $coownerQuery->where(function ($q) use ($buscar, $coincidenciasCifradas) {
+                    $q->whereIntegerInRaw('id', $coincidenciasCifradas)
                         ->orWhere('patente', 'like', "%$buscar%")
                         ->orWhere('estacionamiento', 'like', "%$buscar%")
-                        ->orWhere('bodega', 'like', "%$buscar%");
-                    // No need to check for numero_departamento here again as it's already $deptNum
+                        ->orWhere('bodega', 'like', "%$buscar%")
+                        ->orWhere('numero_departamento', 'like', is_numeric($buscar) ? $buscar : "%$buscar%");
                 });
             }
-            
-            $coownerQuery->orderBy('tipo'); // Order co-owners by type
+
+            // Mantener propietarios primero, con orden determinista entre registros del mismo tipo.
+            $coownerQuery->orderByRaw("CASE WHEN tipo = ? THEN 0 ELSE 1 END", ['propietario'])->orderBy('id');
 
             // Ensure co_page value for this deptNum is an integer
             $currentCoPageForDept = isset($co_page[$deptNum]) ? (int)$co_page[$deptNum] : 1;
@@ -126,13 +135,35 @@ class CopropietarioController extends Controller
 
         $propietarioPrincipalId = null;
 
+        // Cuando se añade un residente a un departamento existente no se adivina
+        // el propietario si hay más de uno. En un registro conjunto se mantiene el primero.
+        $personas = collect($validated['copropietarios']);
+        if ($personas->first()['tipo'] === 'arrendatario') {
+            if ($personas->contains('tipo', 'propietario')) {
+                return redirect()->back()->withInput()->withErrors([
+                    'copropietarios' => 'En un registro conjunto, registre primero al propietario principal.',
+                ]);
+            }
+            $propietarios = Copropietario::where('numero_departamento', $validated['numero_departamento'])
+                ->where('tipo', 'propietario')
+                ->limit(2)
+                ->pluck('id');
+            if ($propietarios->count() !== 1) {
+                return redirect()->back()->withInput()->withErrors([
+                    'copropietarios' => 'Debe existir un único propietario principal para asociar arrendatarios.',
+                ]);
+            }
+            $propietarioPrincipalId = $propietarios->first();
+        }
+
+
         foreach ($request->copropietarios as $persona) {
             $nuevo = new Copropietario();
             $nuevo->nombre_completo = $persona['nombre_completo'];
-            $nuevo->telefono = $persona['telefono'];
-            $nuevo->correo = $persona['correo'];
+            $nuevo->telefono = $persona['telefono'] ?? null;
+            $nuevo->correo = $persona['correo'] ?? null;
             $nuevo->tipo = $persona['tipo'];
-            $nuevo->patente = $persona['patente'];
+            $nuevo->patente = $persona['patente'] ?? null;
             $nuevo->numero_departamento = $request->numero_departamento;
             $nuevo->estacionamiento = $request->estacionamiento;
             $nuevo->bodega = $request->bodega;
@@ -176,7 +207,7 @@ class CopropietarioController extends Controller
                     'nombre_completo' => $autorizado['nombre_completo'],
                     'rut_pasaporte' => $autorizado['rut_pasaporte'],
                     'departamento' => $autorizado['departamento'] ?? $request->numero_departamento,
-                    'patente' => $autorizado['patente'],
+                    'patente' => $autorizado['patente'] ?? null,
                     'copropietario_id' => $propietarioPrincipalId,
                 ]);
             }

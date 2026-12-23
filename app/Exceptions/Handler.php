@@ -31,8 +31,8 @@ class Handler extends ExceptionHandler
         });
 
         // Logging para rate limiting (Requisito 25.6)
-        $this->reportable(function (ThrottleRequestsException $e) {
-            $request = request();
+        // Laravel no reporta por defecto las excepciones HTTP; registrar al renderizar el 429.
+        $this->renderable(function (ThrottleRequestsException $e, $request) {
             
             Log::warning('Rate limit exceeded', [
                 'ip' => $request->ip(),

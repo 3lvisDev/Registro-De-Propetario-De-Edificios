@@ -26,7 +26,7 @@
             </tr>
         </thead>
         <tbody class="text-center align-middle">
-            @foreach ($personas as $p)
+            @foreach ($personasAutorizadas as $p)
                 <tr>
                     <td>{{ $loop->iteration }}</td>
                     <td>{{ $p->nombre_completo }}</td>
@@ -44,5 +44,6 @@
             @endforeach
         </tbody>
     </table>
+    {{ $personasAutorizadas->links() }}
 @endsection
 

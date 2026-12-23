@@ -184,7 +184,7 @@ class SearchPaginationIntegrationTest extends TestCase
 
         // Paso 5: Verificar que hay controles de navegación
         $response = $this->get(route('personas-autorizadas.index'));
-        $response->assertSee('Siguiente', false); // Link a página siguiente
+        $response->assertSee('rel="next"', false); // Enlace real a la página siguiente
     }
 
     /**
@@ -243,18 +243,18 @@ class SearchPaginationIntegrationTest extends TestCase
         });
 
         // Debe ver departamentos 101, 102, 103
-        $response->assertSee('101');
-        $response->assertSee('102');
-        $response->assertSee('103');
-        $response->assertDontSee('104'); // Este está en la página 2
+        $response->assertSee('Propietario Dept 101 - 1');
+        $response->assertSee('Propietario Dept 102 - 1');
+        $response->assertSee('Propietario Dept 103 - 1');
+        $response->assertDontSee('Propietario Dept 104 - 1'); // Este está en la página 2
 
         // Paso 3: Verificar segunda página de departamentos
         $response = $this->get(route('copropietarios.index', ['dept_page' => 2]));
         $response->assertStatus(200);
         
         // Debe ver departamento 104
-        $response->assertSee('104');
-        $response->assertDontSee('101');
+        $response->assertSee('Propietario Dept 104 - 1');
+        $response->assertDontSee('Propietario Dept 101 - 1');
     }
 
     /**

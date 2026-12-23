@@ -64,15 +64,16 @@ class CopropietarioIntegrationTest extends TestCase
 
         // Verificar que el propietario fue creado
         $this->assertDatabaseHas('copropietarios', [
-            'nombre_completo' => 'Juan Pérez Propietario',
             'numero_departamento' => '101',
             'tipo' => 'propietario',
             'propietario_id' => null, // Es el propietario principal
         ]);
 
-        $propietario = Copropietario::where('nombre_completo', 'Juan Pérez Propietario')->first();
+        $propietario = Copropietario::where('numero_departamento', '101')->where('tipo', 'propietario')->sole();
         $this->assertNotNull($propietario);
         $this->assertEquals('propietario', $propietario->tipo);
+        $this->assertSame('Juan Pérez Propietario', $propietario->nombre_completo);
+        $this->assertNotSame($propietario->nombre_completo, $propietario->getRawOriginal('nombre_completo'));
         $this->assertNull($propietario->propietario_id);
 
         // Paso 2: Crear arrendatario para el mismo departamento
@@ -95,9 +96,10 @@ class CopropietarioIntegrationTest extends TestCase
         $response->assertRedirect(route('copropietarios.index'));
 
         // Paso 3: Verificar relación
-        $arrendatario = Copropietario::where('nombre_completo', 'María González Arrendataria')->first();
+        $arrendatario = Copropietario::where('propietario_id', $propietario->id)->where('tipo', 'arrendatario')->sole();
         $this->assertNotNull($arrendatario);
         $this->assertEquals('arrendatario', $arrendatario->tipo);
+        $this->assertSame('María González Arrendataria', $arrendatario->nombre_completo);
         $this->assertEquals($propietario->id, $arrendatario->propietario_id);
 
         // Verificar relación Eloquent
@@ -135,15 +137,15 @@ class CopropietarioIntegrationTest extends TestCase
 
         $this->assertDatabaseHas('copropietarios', [
             'id' => $copropietario->id,
-            'nombre_completo' => 'Pedro Martínez Original',
-            'correo' => 'pedro.original@example.com',
         ]);
 
+        $this->assertSame('Pedro Martínez Original', $copropietario->fresh()->nombre_completo);
+        $this->assertSame('pedro.original@example.com', $copropietario->fresh()->correo);
         // Paso 2: Actualizar copropietario
         $updateData = [
             'nombre_completo' => 'Pedro Martínez Actualizado',
             'numero_departamento' => '202',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
             'telefono' => '+56922222222',
             'correo' => 'pedro.actualizado@example.com',
             'patente' => 'EF2222',
@@ -166,8 +168,6 @@ class CopropietarioIntegrationTest extends TestCase
 
         $this->assertDatabaseHas('copropietarios', [
             'id' => $copropietario->id,
-            'nombre_completo' => 'Pedro Martínez Actualizado',
-            'correo' => 'pedro.actualizado@example.com',
             'patente' => 'EF2222',
         ]);
     }
@@ -310,7 +310,7 @@ class CopropietarioIntegrationTest extends TestCase
         $response = $this->put(route('copropietarios.update', $copropietario->id), [
             'nombre_completo' => 'Ana', // Solo 3 caracteres
             'numero_departamento' => '101',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
         ]);
 
         $response->assertSessionHasErrors('nombre_completo');
@@ -319,10 +319,45 @@ class CopropietarioIntegrationTest extends TestCase
         $response = $this->put(route('copropietarios.update', $copropietario->id), [
             'nombre_completo' => 'Juan Pérez',
             'numero_departamento' => '101',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
             'correo' => 'email-invalido',
         ]);
 
         $response->assertSessionHasErrors('correo');
+    }
+    public function test_rechaza_asociar_arrendatario_si_hay_varios_propietarios(): void
+    {
+        $this->actingAs($this->user);
+        Copropietario::factory()->propietario()->count(2)->create(['numero_departamento' => '101']);
+
+        $response = $this->post(route('copropietarios.store'), [
+            'numero_departamento' => '101',
+            'copropietarios' => [
+                ['nombre_completo' => 'Residente de prueba', 'tipo' => 'arrendatario'],
+            ],
+        ]);
+
+        $response->assertSessionHasErrors('copropietarios');
+        $this->assertDatabaseCount('copropietarios', 2);
+        $this->assertDatabaseMissing('copropietarios', ['tipo' => 'arrendatario']);
+    }
+
+    public function test_crea_propietario_con_campos_opcionales_omitidos(): void
+    {
+        $this->actingAs($this->user);
+
+        $response = $this->post(route('copropietarios.store'), [
+            'numero_departamento' => '101',
+            'copropietarios' => [
+                ['nombre_completo' => 'Propietario de prueba', 'tipo' => 'propietario'],
+            ],
+        ]);
+
+        $response->assertSessionHas('success');
+        $propietario = Copropietario::sole();
+        $this->assertSame('Propietario de prueba', $propietario->nombre_completo);
+        $this->assertNull($propietario->telefono);
+        $this->assertNull($propietario->correo);
+        $this->assertNull($propietario->patente);
     }
 }

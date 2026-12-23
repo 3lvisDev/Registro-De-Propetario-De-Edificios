@@ -29,14 +29,14 @@ class CopropietarioJsonEscapeTest extends TestCase
         $copropietario = Copropietario::create([
             'nombre_completo' => 'Juan <script>alert("XSS")</script> Pérez',
             'numero_departamento' => '101',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
             'telefono' => '555-1234 & Co.',
             'correo' => 'test@example.com',
             'patente' => "ABC'123",
         ]);
 
         // Hacer petición autenticada al endpoint getDetails
-        $response = $this->actingAs($user)->getJson("/copropietarios/{$copropietario->id}/details");
+        $response = $this->actingAs($user)->getJson(route('copropietarios.getDetails', $copropietario));
 
         // Verificar que la respuesta es exitosa
         $response->assertStatus(200);
@@ -74,13 +74,13 @@ class CopropietarioJsonEscapeTest extends TestCase
         $copropietario = Copropietario::create([
             'nombre_completo' => 'María González',
             'numero_departamento' => '202',
-            'tipo' => 'Arrendatario',
+            'tipo' => 'arrendatario',
             'telefono' => '555-5678',
             'correo' => 'maria@example.com',
         ]);
 
         // Hacer petición autenticada al endpoint getDetails
-        $response = $this->actingAs($user)->getJson("/copropietarios/{$copropietario->id}/details");
+        $response = $this->actingAs($user)->getJson(route('copropietarios.getDetails', $copropietario));
 
         // Verificar que la respuesta es exitosa
         $response->assertStatus(200);

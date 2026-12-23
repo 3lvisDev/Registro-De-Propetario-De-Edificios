@@ -217,7 +217,12 @@ class UpdateCopropietarioRequestTest extends TestCase
      */
     public function test_sanitizes_html_input(): void
     {
-        $request = new UpdateCopropietarioRequest();
+        $request = new class extends UpdateCopropietarioRequest {
+            public function prepareInput(): void
+            {
+                $this->prepareForValidation();
+            }
+        };
         
         // Simular datos con HTML
         $request->merge([
@@ -226,7 +231,7 @@ class UpdateCopropietarioRequestTest extends TestCase
         ]);
         
         // Llamar al método de preparación
-        $request->prepareForValidation();
+        $request->prepareInput();
         
         // Verificar que el HTML fue removido
         $this->assertEquals('Juan Pérez', $request->nombre_completo);

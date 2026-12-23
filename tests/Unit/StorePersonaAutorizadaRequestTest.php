@@ -142,7 +142,12 @@ class StorePersonaAutorizadaRequestTest extends TestCase
      */
     public function test_sanitizes_html_input(): void
     {
-        $request = new StorePersonaAutorizadaRequest();
+        $request = new class extends StorePersonaAutorizadaRequest {
+            public function prepareInput(): void
+            {
+                $this->prepareForValidation();
+            }
+        };
         
         // Simular datos con HTML
         $request->merge([
@@ -152,7 +157,7 @@ class StorePersonaAutorizadaRequestTest extends TestCase
         ]);
         
         // Llamar al método de preparación
-        $request->prepareForValidation();
+        $request->prepareInput();
         
         // Verificar que el HTML fue removido
         $this->assertEquals('Ana García', $request->nombre_completo);

@@ -50,8 +50,7 @@ class PersonaAutorizadaIntegrationTest extends TestCase
 
         $this->assertDatabaseHas('copropietarios', [
             'id' => $propietario->id,
-            'nombre_completo' => 'Roberto Sánchez Propietario',
-            'tipo' => 'Propietario',
+            'tipo' => 'propietario',
         ]);
 
         // Paso 2: Crear persona autorizada asociada al propietario
@@ -68,8 +67,10 @@ class PersonaAutorizadaIntegrationTest extends TestCase
         $response->assertSessionHas('success');
 
         // Paso 3: Verificar asociación
-        $personaAutorizada = PersonaAutorizada::where('nombre_completo', 'Sofía Ramírez Autorizada')->first();
+        $personaAutorizada = PersonaAutorizada::where('copropietario_id', $propietario->id)->sole();
         $this->assertNotNull($personaAutorizada);
+        $this->assertSame('Sofía Ramírez Autorizada', $personaAutorizada->nombre_completo);
+        $this->assertNotSame($personaAutorizada->nombre_completo, $personaAutorizada->getRawOriginal('nombre_completo'));
         $this->assertEquals($propietario->id, $personaAutorizada->copropietario_id);
         $this->assertEquals('404', $personaAutorizada->departamento);
 
@@ -114,12 +115,12 @@ class PersonaAutorizadaIntegrationTest extends TestCase
         // Verificar que fue creada
         $this->assertDatabaseHas('persona_autorizadas', [
             'id' => $personaAutorizada->id,
-            'nombre_completo' => 'Miguel Ángel Fernández',
             'copropietario_id' => $propietario->id,
         ]);
 
         $this->assertCount(1, $propietario->personasAutorizadas);
 
+        $this->assertSame('Miguel Ángel Fernández', $personaAutorizada->fresh()->nombre_completo);
         // Paso 2: Eliminar persona autorizada
         $response = $this->delete(route('personas-autorizadas.destroy', $personaAutorizada->id));
         $response->assertRedirect(route('personas-autorizadas.index'));
