@@ -1,151 +1,105 @@
-<p align="center">
-  <a href="https://laravel.com" target="_blank">
-    <img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo">
-  </a>
-</p>
+# Sistema de registro de copropietarios
 
-<h2 align="center">🏢 Sistema de Registro de Copropietarios</h2>
+Aplicación web en Laravel para organizar información de departamentos, copropietarios y personas autorizadas de un edificio. Busca reducir la dependencia de registros dispersos y facilitar las consultas del personal autorizado.
 
-<p align="center">
-  Proyecto desarrollado en Laravel para administrar edificios con múltiples departamentos y copropietarios.
-</p>
+## Qué resuelve
 
----
+| Necesidad | Solución |
+| --- | --- |
+| Organizar copropietarios y departamentos | Registro, edición, consulta y búsqueda |
+| Gestionar accesos | Registro de personas autorizadas y autenticación |
+| Consultar información de forma ordenada | Panel web y detalle de registros |
+| Evitar errores o solicitudes repetidas | Validaciones, manejo de errores y límites de solicitudes en rutas de creación |
 
-## 🚀 Acerca del Proyecto
+El alcance documentado corresponde a la aplicación web de este repositorio. No se afirma que exista una demostración pública operativa o un despliegue certificado.
 
-Este sistema fue desarrollado para gestionar fácilmente la información de los copropietarios de un edificio, permitiendo:
+## Arquitectura y tecnologías
 
-* Registrar nuevos copropietarios con nombre, teléfono, correo, departamento, bodega y estacionamiento.
-* Buscar por nombre, patente, departamento y más.
-* Visualizar de forma ordenada la información por número de departamento.
-* Administrar usuarios autenticados (login).
-* Panel limpio, moderno y responsivo con Bootstrap.
+- **Backend:** Laravel 10 y PHP (restricción `^8.1` del proyecto).
+- **Frontend:** vistas Laravel Blade, AdminLTE/Bootstrap y recursos compilados con Vite.
+- **Persistencia:** MySQL/MariaDB, modelos Eloquent y migraciones.
+- **Verificación:** PHPUnit, pruebas unitarias y pruebas de integración.
 
-## 🧠 Tecnologías Utilizadas
+```mermaid
+flowchart LR
+    U[Usuario autenticado] --> R[Rutas web]
+    R --> C[Controladores Laravel]
+    C --> M[Modelos Eloquent]
+    M --> D[(Base de datos)]
+    C --> V[Vistas Blade]
+    V --> U
+```
 
-* Laravel 10
-* PHP 8.4
-* MySQL/MariaDB
-* Bootstrap 5
-* Tailwind (opcional)
-* GitHub Actions (pendiente)
-* Nginx / Apache (según servidor)
+### Evidencia técnica
 
-## 📷 Capturas de Pantalla
+- [Rutas web y protección de recursos](routes/web.php): autenticación, recursos y límites de solicitudes de creación.
+- [Pruebas de copropietarios](tests/Feature/CopropietarioIntegrationTest.php).
+- [Pruebas de personas autorizadas](tests/Feature/PersonaAutorizadaIntegrationTest.php).
+- [Pruebas del panel](tests/Feature/DashboardIntegrationTest.php).
+- [Pruebas de rate limiting](tests/Feature/ResourceCreationRateLimitingTest.php).
+- [Dependencias PHP](composer.json) y [frontend](package.json).
 
-> *Aquí puedes agregar imágenes del panel copropietario, búsqueda, registro, etc.*
+Estos enlaces documentan código y pruebas existentes; no representan una ejecución reciente de la suite ni una auditoría de seguridad completa.
 
-## 🔧 Instalación
+## Demostración local
+
+Usar únicamente datos ficticios y una base de datos aislada. Una demostración sugerida:
+
+1. Iniciar sesión con un usuario de pruebas creado localmente.
+2. Registrar un departamento y un copropietario ficticios.
+3. Buscar el registro por departamento y revisar sus detalles.
+4. Registrar una persona autorizada y comprobar la edición.
+5. Cerrar la sesión y verificar que el panel requiere autenticación.
+
+Las capturas reales de este recorrido se incorporarán después de verificar una ejecución aislada. No se publican credenciales ni registros de residentes reales.
+
+## Instalación en desarrollo
+
+Requiere PHP y Composer compatibles con las dependencias del repositorio, Node.js/npm y una base de datos local MySQL o MariaDB. Los siguientes comandos están escritos para una terminal Bash y se ejecutan desde la raíz del repositorio.
 
 ```bash
-# Clonar el repositorio
 git clone https://github.com/3lvisDev/Registro-De-Propetario-De-Edificios.git
+cd Registro-De-Propetario-De-Edificios
 
-cd laravel-panel
-
-# Instalar dependencias PHP
 composer install
-
-# Instalar dependencias JS
-npm install && npm run build
-
-# Crear archivo .env
+npm ci
 cp .env.example .env
-
-# Configurar base de datos
 php artisan key:generate
+```
+
+Configurar `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` y `DB_PASSWORD` en el archivo local `.env`, apuntando exclusivamente a una base nueva de desarrollo.
+
+```bash
 php artisan migrate
+npm run build
+php artisan serve
 ```
 
-## 🔒 Configuración de Producción
+Abrir la dirección local indicada por Artisan. La instalación está basada en los manifiestos y estructura del repositorio; queda pendiente confirmarla con una ejecución limpia.
 
-### Variables de Entorno Críticas
+### Pruebas
 
-Para un despliegue seguro en producción, asegúrate de configurar correctamente las siguientes variables en tu archivo `.env`:
+Configurar primero una base de pruebas independiente (sin datos de producción). Ejecutar:
 
-#### Seguridad Básica
-```env
-APP_ENV=production
-APP_DEBUG=false          # ⚠️ CRÍTICO: Debe estar en false en producción
-APP_KEY=                 # Generar con: php artisan key:generate
+```bash
+php artisan test
 ```
 
-**⚠️ IMPORTANTE**: `APP_DEBUG=false` es crítico para seguridad. Cuando está en `true`, Laravel expone:
-- Stack traces completos con rutas del servidor
-- Información de la base de datos
-- Variables de entorno sensibles
-- Detalles internos de la aplicación
+Consultar [tests/Feature](tests/Feature) y [tests/Unit](tests/Unit) para revisar los casos existentes. No ejecutar las pruebas contra una base con información real.
 
-#### Logging
-```env
-LOG_CHANNEL=daily        # Recomendado para producción
-LOG_LEVEL=error          # Solo errores en producción (no debug)
-```
+## Seguridad y privacidad
 
-#### Base de Datos
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=nombre_base_datos
-DB_USERNAME=usuario_db
-DB_PASSWORD=contraseña_segura
-```
+Para cualquier despliegue:
 
-### Páginas de Error Personalizadas
+- `APP_ENV=production` y `APP_DEBUG=false`.
+- Generar una clave propia y mantener `.env` y credenciales fuera de Git.
+- Configurar HTTPS, permisos mínimos, registros con acceso restringido, respaldo y restauración.
+- Revisar dependencias, autorización y configuración antes de utilizar datos reales.
+- No publicar capturas, bases de datos, fichas, direcciones, nombres ni credenciales de residentes.
 
-El sistema incluye páginas de error personalizadas que:
-- **NO exponen** información técnica sensible
-- Muestran mensajes amigables en español
-- Proporcionan sugerencias útiles al usuario
-- Mantienen el diseño consistente del sistema
+El código incluye rutas autenticadas y límites de solicitudes; estas medidas no sustituyen una revisión independiente antes de operar en producción.
 
-Páginas disponibles:
-- `403` - Acceso Denegado
-- `404` - Página No Encontrada
-- `419` - Sesión Expirada (CSRF)
-- `429` - Demasiadas Solicitudes (Rate Limiting)
-- `500` - Error del Servidor
-
-### Logging de Errores
-
-El sistema registra automáticamente:
-- **Errores de base de datos**: Con detalles completos en logs (no visibles al usuario)
-- **Intentos de rate limiting**: IP, usuario, ruta, timestamp
-- **Errores de autorización**: Intentos de acceso no autorizado
-- **Excepciones no manejadas**: Stack trace completo en logs del servidor
-
-Los logs se almacenan en `storage/logs/` y se rotan diariamente en producción.
-
-### Checklist de Seguridad para Producción
-
-Antes de desplegar a producción, verifica:
-
-- [ ] `APP_DEBUG=false` en `.env`
-- [ ] `APP_ENV=production` en `.env`
-- [ ] Clave de aplicación generada (`APP_KEY`)
-- [ ] Permisos correctos en `storage/` y `bootstrap/cache/` (775)
-- [ ] HTTPS configurado (certificado SSL válido)
-- [ ] Rate limiting activo en rutas críticas
-- [ ] Logs configurados y rotando correctamente
-- [ ] Backups automáticos de base de datos configurados
-- [ ] Firewall configurado (solo puertos necesarios abiertos)
-- [ ] Variables de entorno sensibles no versionadas en Git
-
-### Manejo de Errores de Base de Datos
-
-El sistema maneja automáticamente errores de base de datos:
-- **Usuario ve**: Mensaje genérico amigable sin detalles técnicos
-- **Logs registran**: Error completo con query, bindings, y stack trace
-- **No se expone**: Nombres de tablas, estructura de BD, o queries SQL
-
-Ejemplo de mensaje al usuario:
-> "Ha ocurrido un error al procesar tu solicitud. Por favor, intenta nuevamente más tarde."
-
-Mientras que en logs se registra el error completo para debugging.
-
-## 📋 Convenciones de Nombres
+## Convenciones del proyecto
 
 Este proyecto sigue las convenciones estándar de Laravel para mantener consistencia y facilitar el mantenimiento:
 
@@ -179,7 +133,7 @@ Identifica el departamento asociado a copropietarios:
 * Usado consistentemente en toda la aplicación
 * Tipo: string (permite formatos como "101", "A-5", etc.)
 
-### Campos Protegidos
+### Campos protegidos
 Los siguientes campos **NO** pueden ser asignados masivamente (protección contra mass assignment):
 * `id` - Clave primaria
 * `created_at` - Timestamp de creación
@@ -190,31 +144,15 @@ El campo `tipo` acepta solo dos valores:
 * `"Propietario"` - Dueño legal del departamento
 * `"Arrendatario"` - Persona que arrienda el departamento
 
-## 👤 Usuario de prueba 
+## Hoja de ruta
 
-```txt
-📧 Email: publico@demo.com  
-🔐 Contraseña: demo1234
-🌎 Link: http://panel-apexcode.duckdns.org/
-```
+- [ ] Validar una demostración reproducible con datos sintéticos y capturas.
+- [ ] Revisar y actualizar dependencias y configuración de seguridad.
+- [ ] Evaluar módulos de gastos comunes, pagos y exportación según necesidades reales.
+- [ ] Evaluar soporte multi-edificio.
 
-## ✨ Funcionalidades futuras
+## Autor
 
-* [ ] Módulo de administración de gastos comunes.
-* [ ] Historial de pagos por copropietario.
-* [ ] Panel con estadísticas y gráficos.
-* [ ] Exportación en PDF/Excel.
-* [ ] Soporte multi-edificio.
+[Elvis Da Silva · GitHub](https://github.com/3lvisDev)
 
-## 🧑‍💻 Autor
-
-**Elvis Da Silva**
-📧 [xxelvisdsxx@gmail.com](mailto:xxelvisdsxx@gmail.com)
-🐙 [GitHub](https://github.com/3lvisDev)
-
-## 📄 Licencia
-
-Este proyecto está bajo la licencia [MIT](https://opensource.org/licenses/MIT).
-
----
-
+Licencia declarada en `composer.json`: MIT.
