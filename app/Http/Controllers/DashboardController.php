@@ -12,7 +12,7 @@ class DashboardController extends Controller
         $total = Copropietario::count();
         $propietarios = Copropietario::where('tipo', 'propietario')->count();
         $arrendatarios = Copropietario::where('tipo', 'arrendatario')->count();
-        $departamentos = Copropietario::select('numero_departamento')->distinct()->count();
+        $departamentos = Copropietario::distinct()->count('numero_departamento');
 
         return view('dashboard', compact('total', 'propietarios', 'arrendatarios', 'departamentos'));
     }
